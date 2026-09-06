@@ -627,12 +627,14 @@ int wait_button_pressed_timeout(uint32_t timeout_seconds) {
     queue_try_add(&card_to_usb_q, &val);
     do {
         queue_remove_blocking(&usb_to_card_q, &val);
-    } while (val != EV_BUTTON_PRESSED && val != EV_BUTTON_TIMEOUT && val != EV_BUTTON_CANCELLED);
+    } while (val != EV_BUTTON_PRESSED && val != EV_BUTTON_TIMEOUT && val != EV_BUTTON_CANCELLED && val != EV_EXIT);
 #endif
     if (val == EV_BUTTON_TIMEOUT) {
         return 1;
     }
-    else if (val == EV_BUTTON_CANCELLED) {
+    else if (val == EV_BUTTON_CANCELLED || val == EV_EXIT) {
+        // EV_EXIT: the transport is tearing this thread down (card_exit());
+        // abandon the command like a cancellation so the thread can finish.
         return 2;
     }
     return 0;
