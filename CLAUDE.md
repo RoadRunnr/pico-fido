@@ -10,16 +10,16 @@ Pico FIDO is a CTAP2/FIDO2/WebAuthn authenticator firmware for three MCU platfor
 - RP2350 (Pico 2): secure boot plus OTP master key encryption
 - ESP32-S3: secure boot plus OTP master key encryption. The ThingPulse Pendrive S3 has a capacitive touch button on GPIO1
 
-Upstream (polhenarejos/pico-fido) builds the ESP32 targets with ESP-IDF v5.5.1. This tree also builds with ESP-IDF v6.x, described under "ESP-IDF v6 notes" below.
+Upstream (polhenarejos/pico-fido) builds the ESP32 targets with ESP-IDF v5.5.4. This tree also builds with ESP-IDF v6.x, described under "ESP-IDF v6 notes" below.
 
 ## Build commands
 
 ### ESP32-S3 (current active target)
 
-The local ESP-IDF checkout lives in `esp-idf/` (v6.1). Use its `export.sh` so the Python venv, the toolchain and `ESP_IDF_VERSION` are all set up:
+The local ESP-IDF checkout lives in `esp-idf-6.1.1/` (v6.1.1). Use its `export.sh` so the Python venv, the toolchain and `ESP_IDF_VERSION` are all set up:
 
 ```bash
-export IDF_PATH=$PWD/esp-idf     # run from the repository root
+export IDF_PATH=$PWD/esp-idf-6.1.1   # run from the repository root
 . $IDF_PATH/export.sh
 export IDF_TARGET=esp32s3        # v6.0 no longer auto-detects the target
 
@@ -34,7 +34,7 @@ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-r
   0x20000 build/pico_fido.bin
 ```
 
-If `export.sh` complains about the Python venv, for example after a system Python upgrade, recreate it with `esp-idf/install.sh esp32s3`.
+If `export.sh` complains about the Python venv, for example after a system Python upgrade, recreate it with `esp-idf-6.1.1/install.sh esp32s3`.
 
 `sdkconfig` is generated from `pico-keys-sdk/config/esp32/sdkconfig.defaults` on the first configure and is not tracked in git. `sdkconfig.defaults` is only read when `sdkconfig` does not exist yet. To change an option later, edit `sdkconfig` directly or delete it.
 
