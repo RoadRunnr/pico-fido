@@ -70,7 +70,7 @@ These flags apply to every target:
 | `ENABLE_OATH_APP` | ON | OATH/TOTP support |
 | `ENABLE_OTP_APP` | ON | OTP keyboard emulation |
 | `ENABLE_POWER_ON_RESET` | ON | Power cycle on reset |
-| `ENABLE_PQC` | OFF | Post-quantum ML-KEM/ML-DSA support |
+| `ENABLE_PQC` | ON | Post-quantum ML-KEM/ML-DSA support |
 
 ### Tests
 
@@ -188,11 +188,11 @@ Without this, FIDO2 WebAuthn does not wait for a button press to confirm user pr
 
 Erasing the data partition clears this setting and the PIN, so re-run the command afterwards. A PHY write merges the fields it carries into the stored record and leaves the rest alone, which is what the tool's docstring describes. Upstream broke this between commits 80fa13a and b7b6126. A parser rewrite reinstated a memset in `phy_unserialize_data()`, which turned every write into a full replace. This tree restores the merge. Once a timeout is configured, PHY writes themselves require a touch.
 
-Upstream collected presence for makeCredential only when a pinUvAuthParam was present. This tree fixes that, so PIN-less registrations wait for the button too.
+PIN-less registrations wait for the button too. Before upstream commit 4331dbc, makeCredential collected presence only when a pinUvAuthParam was present.
 
 ### Known concurrency hazards (SDK)
 
-`res_APDU`, `res_APDU_size` and `apdu` are globals shared by every app and transport. USB control requests (HID GET/SET_REPORT) run in the TinyUSB task and can arrive while the card task is mid-command. Hooks that run there must save and restore those globals. The OTP feature-report handlers in `src/fido/otp.c` show the pattern.
+`apdu` is a global shared by every app and transport. `res_APDU` and `res_APDU_size` are macros for its `rdata` and `rlen` fields. USB control requests (HID GET/SET_REPORT) run in the TinyUSB task and can arrive while the card task is mid-command. Hooks that run there must save and restore `apdu`, and must not start work while `is_busy()` is true. The OTP feature-report handlers in `src/fido/otp.c` show the pattern.
 
 The card task serves one interface at a time. A command that arrives on another interface while a transaction is in flight is refused instead of evicting the running command. CCID answers with slot-busy, CTAPHID with channel-busy. `card_busy_for()` in the SDK makes that decision, and hosts retry. The case that matters in practice is a CCID APDU arriving during a FIDO presence wait.
 
