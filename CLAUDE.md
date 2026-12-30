@@ -19,7 +19,7 @@ Upstream (polhenarejos/pico-fido) builds the ESP32 targets with ESP-IDF v5.5.1. 
 The local ESP-IDF checkout lives in `esp-idf/` (v6.1). Use its `export.sh` so the Python venv, the toolchain and `ESP_IDF_VERSION` are all set up:
 
 ```bash
-export IDF_PATH=/usr/src/components/pico-fido/esp-idf
+export IDF_PATH=$PWD/esp-idf     # run from the repository root
 . $IDF_PATH/export.sh
 export IDF_TARGET=esp32s3        # v6.0 no longer auto-detects the target
 
